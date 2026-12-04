@@ -22,7 +22,7 @@ AppSettingsPage({
                             fontWeight: "bold",
                         },
                     },
-                    ["Scene Tap Settings"]
+                    ["SceneTap Settings"]
                 ),
 
                 Section(

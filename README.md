@@ -33,9 +33,9 @@ The current implementation targets API 4.0-compatible devices. Compatibility wit
 
 ## Configuration
 
-Configure the API connection in the app's API configuration module:
+Configure the API connection directly from the Zepp app on the phone:
 
-`modules/api-config.js`
+![Image](./screenshots/settings.png)
 
 Set the API URL and API key according to your backend configuration.
 
