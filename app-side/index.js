@@ -1,6 +1,5 @@
 
 import { BaseSideService } from "@zeppos/zml/base-side";
-import { API_KEY, API_URL } from "../modules/api-config";
 
 const MAX_GET_ATTEMPTS = 3;
 const RETRY_DELAY = 700;
@@ -10,6 +9,8 @@ function delay(ms) {
 }
 
 async function requestApi(path, method = "GET", body = undefined) {
+  const API_KEY = settings.settingsStorage.getItem("apiKey");
+  const API_URL = settings.settingsStorage.getItem("apiUrl");
   const canRetry = method === "GET";
 
   for (let attempt = 1; ; attempt++) {
