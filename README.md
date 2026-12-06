@@ -22,6 +22,10 @@ SceneTap consists of two separate components:
 
 The watch communicates with the API over HTTP. API authentication is handled using an API key configured in the app.
 
+### How to run the Python server at home on Windows PC?
+
+[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
+
 ## Requirements
 
 - A compatible Amazfit smartwatch running Zepp OS (API LEVEL 4.0+).
