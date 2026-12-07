@@ -22,7 +22,7 @@ SceneTap consists of two separate components:
 
 The watch communicates with the API over HTTP. API authentication is handled using an API key configured in the app.
 
-### How to run the Python server at home on Windows PC?
+### How to run the Python server at home on Windows PC? Use this video:
 
 [![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/UKtiX-4NRSc)
 
