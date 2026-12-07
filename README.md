@@ -24,7 +24,7 @@ The watch communicates with the API over HTTP. API authentication is handled usi
 
 ### How to run the Python server at home on Windows PC?
 
-[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/s2AFw1hYcYg)
+[![YouTube](./screenshots/thumbnail2.png)](https://youtu.be/UKtiX-4NRSc)
 
 ## Requirements
 
