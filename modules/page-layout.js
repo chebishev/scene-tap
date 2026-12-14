@@ -141,6 +141,10 @@ export default class PageLayout {
     this.cursorY += height;
   }
 
+  addWidget(type, options = {}) {
+    return this._createWidget(type, options);
+  }
+
   addSpacer(height) {
     this.cursorY += height;
   }
