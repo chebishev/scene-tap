@@ -20,6 +20,7 @@ Page(
       }
 
       const layout = new PageLayout({
+        scrollable: true,
         margin: px(72),
         top: px(40),
         gap: px(25),

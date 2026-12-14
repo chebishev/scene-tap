@@ -1,30 +1,20 @@
-import {
-  createWidget,
-  widget,
-} from "@zos/ui";
 import { px, log as Logger } from "@zos/utils";
-import { configurePage, removeElement } from "../modules/ui-helpers";
+import { configurePage } from "../modules/ui-helpers";
+import PageLayout from "../modules/page-layout";
 import { BasePage } from "@zeppos/zml/base-page";
 import { vibrateError } from "../modules/feedback";
 
 const logger = Logger.getLogger("scenes");
 
 const menuButtonColor = 0x45643B;
-
-const menuButtonLayout = {
-  width: "100%",
-  height: px(88),
-  font_size: 36,
-  corner_radius: px(44),
-};
+const menuButtonPressColor = 0x374F2F;
 
 Page(
   BasePage({
     state: {
       scenes: [],
-      vc: null,
+      layout: null,
       message: null,
-      messageWidgets: [],
     },
 
     onInit() {
@@ -35,7 +25,7 @@ Page(
       this.loadScenes();
     },
 
-    onPause() { },
+    onPause() {},
 
     onResume() {
       this.clearPage();
@@ -43,21 +33,10 @@ Page(
     },
 
     clearPage() {
-      if (this.state.vc) {
-        removeElement(this.state.vc);
-        this.state.vc = null;
+      if (this.state.layout) {
+        this.state.layout.clear();
+        this.state.layout = null;
       }
-    },
-
-    createSceneButton(parent, scene) {
-      return createWidget(widget.BUTTON, {
-        parent,
-        text: scene.name,
-        normal_color: menuButtonColor,
-        press_color: 0x374F2F,
-        click_func: () => this.runScene(scene),
-        layout: { ...menuButtonLayout },
-      });
     },
 
     loadScenes() {
@@ -105,56 +84,52 @@ Page(
     renderScenes() {
       this.clearPage();
 
-      const vc = createPageContainer();
-      this.state.vc = vc;
+      const layout = new PageLayout({
+        scrollable: true,
+        margin: px(72),
+        top: px(40),
+        gap: px(25),
+      });
 
-      createPageText(
-        vc,
-        "Scenes",
-        "auto",
-        px(40)
-      );
+      this.state.layout = layout;
+
+      layout.addText("Scenes", {
+        height: px(50),
+        fontSize: px(40),
+      });
 
       if (this.state.message) {
-        createPageText(
-          vc,
-          this.state.message,
-          "auto",
-          px(24)
-        );
+        layout.addText(this.state.message, {
+          height: px(50),
+          fontSize: px(24),
+        });
 
-        finishPageLayout(vc);
         return;
       }
 
       if (this.state.scenes.length === 0) {
-        createPageText(
-          vc,
-          "No scenes found",
-          "auto",
-          px(24)
-        );
+        layout.addText("No scenes found", {
+          height: px(50),
+          fontSize: px(24),
+        });
 
-        finishPageLayout(vc);
         return;
       }
 
       for (const scene of this.state.scenes) {
-        this.createSceneButton(vc, scene);
+        layout.addButton(
+          scene.name,
+          () => this.runScene(scene),
+          {
+            normalColor: menuButtonColor,
+            pressColor: menuButtonPressColor,
+          }
+        );
       }
 
-      createWidget(widget.FILL_RECT, {
-        parent: vc,
-        layout: {
-          width: "100%",
-          height: px(100),
-        },
-      });
-
-      finishPageLayout(vc);
+      // Preserve the original bottom spacing.
+      layout.addScrollSpacer(px(100));
     },
-
-
 
     runScene(scene) {
       logger.log(`Running scene: ${scene.name}`);
