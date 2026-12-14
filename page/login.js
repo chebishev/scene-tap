@@ -1,15 +1,6 @@
-
-import {
-  createWidget,
-  widget,
-} from "@zos/ui";
 import { px, log as Logger } from "@zos/utils";
-import {
-  configurePage,
-  removeElement,
-  SCREEN_WIDTH,
-  getQrCodeLayout,
-} from "../modules/ui-helpers";
+import { configurePage } from "../modules/ui-helpers";
+import PageLayout from "../modules/page-layout";
 import { BasePage } from "@zeppos/zml/base-page";
 import { vibrateError } from "../modules/feedback";
 
@@ -20,8 +11,7 @@ Page(
     state: {
       qrContent: null,
       status: "Starting login...",
-      vc: null,
-      qrWidget: null,
+      layout: null,
     },
 
     onInit() {
@@ -29,52 +19,44 @@ Page(
     },
 
     build() {
+      this.state.layout = new PageLayout();
+      this.render();
       this.startLogin();
     },
 
     clearPage() {
-      if (this.state.vc) {
-        removeElement(this.state.vc);
-        this.state.vc = null;
-      }
-
-      if (this.state.qrWidget) {
-        removeElement(this.state.qrWidget);
-        this.state.qrWidget = null;
+      if (this.state.layout) {
+        this.state.layout.clear();
       }
     },
 
     render() {
-      this.clearPage();
+      const layout = this.state.layout;
+      if (!layout) return;
 
-      const vc = createPageContainer();
-      this.state.vc = vc;
+      layout.clear();
 
-      createPageText(vc, "Xiaomi Login", "auto", px(40));
+      layout.addText("Xiaomi Login", {
+        height: px(50),
+        fontSize: px(40),
+      });
 
-      if (this.state.status === "waiting_for_scan" && this.state.qrContent) {
-
-        this.state.qrWidget = createWidget(widget.QRCODE, {
-          content: this.state.qrContent,
-          ...getQrCodeLayout(),
+      if (
+        this.state.status === "waiting_for_scan" &&
+        this.state.qrContent
+      ) {
+        layout.addText("Scan with QR Scanner", {
+          height: px(50),
+          fontSize: px(24),
         });
 
-        createPageText(
-          vc,
-          "Scan with QR Scanner",
-          "auto",
-          px(24)
-        );
+        layout.addQRCode(this.state.qrContent);
       } else {
-        createPageText(
-          vc,
-          this.state.status,
-          "auto",
-          px(24)
-        );
+        layout.addText(this.state.status, {
+          height: px(50),
+          fontSize: px(24),
+        });
       }
-
-      finishPageLayout(vc);
     },
 
     startLogin() {
@@ -161,6 +143,7 @@ Page(
     onDestroy() {
       this._loginRequestId = (this._loginRequestId || 0) + 1;
       this.clearPage();
+      this.state.layout = null;
     },
   })
 );

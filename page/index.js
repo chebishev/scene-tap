@@ -50,10 +50,6 @@ Page(
       layout.addButton("About", () => {
         push({ url: "page/about" });
       });
-
-      layout.addButton("About", () => {
-        push({ url: "page/about" });
-      });
     },
 
     onDestroy() {
