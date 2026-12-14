@@ -11,6 +11,7 @@ import { getQrCodeLayout } from "./ui-helpers";
 
 const device = getDeviceInfo();
 const SCREEN_WIDTH = device.width;
+const SCREEN_HEIGHT = device.height;
 
 const DEFAULT_MARGIN = px(40);
 const DEFAULT_GAP = px(24);
@@ -32,13 +33,34 @@ export default class PageLayout {
 
     this.contentWidth = SCREEN_WIDTH - this.margin * 2;
     this.cursorY = this.top;
+    this.scrollable = options.scrollable ?? false;
+    this.container = null;
+  }
+
+  _createWidget(type, params) {
+    if (this.scrollable && !this.container) {
+      this.container = createWidget(widget.VIEW_CONTAINER, {
+        x: 0,
+        y: 0,
+        w: SCREEN_WIDTH,
+        h: SCREEN_HEIGHT,
+        scroll_enable: 1,
+      });
+    }
+
+    const element = this.container
+      ? this.container.createWidget(type, params)
+      : createWidget(type, params);
+
+    this.widgets.push(element);
+    return element;
   }
 
   addText(text, options = {}) {
     const height = options.height ?? px(50);
     const fontSize = options.fontSize ?? px(28);
 
-    const element = createWidget(widget.TEXT, {
+    const element = this._createWidget(widget.TEXT, {
       x: this.margin,
       y: this.cursorY,
       w: this.contentWidth,
@@ -55,28 +77,28 @@ export default class PageLayout {
   }
 
   addButton(text, clickFunc, options = {}) {
-  const height = options.height ?? px(88);
-  const width = options.width ?? this.contentWidth;
+    const height = options.height ?? px(88);
+    const width = options.width ?? this.contentWidth;
 
-  const element = createWidget(widget.BUTTON, {
-    x: (SCREEN_WIDTH - width) / 2,
-    y: this.cursorY,
-    w: width,
-    h: height,
-    text,
-    normal_color: options.normalColor ?? 0x00bc9c,
-    press_color: options.pressColor ?? 0x008B73,
-    color: options.color ?? 0xffffff,
-    text_size: options.fontSize ?? px(36),
-    radius: options.radius ?? px(44),
-    click_func: clickFunc,
-  });
+    const element = this._createWidget(widget.BUTTON, {
+      x: (SCREEN_WIDTH - width) / 2,
+      y: this.cursorY,
+      w: width,
+      h: height,
+      text,
+      normal_color: options.normalColor ?? 0x00bc9c,
+      press_color: options.pressColor ?? 0x008B73,
+      color: options.color ?? 0xffffff,
+      text_size: options.fontSize ?? px(36),
+      radius: options.radius ?? px(44),
+      click_func: clickFunc,
+    });
 
-  this.widgets.push(element);
-  this.cursorY += height + this.gap;
+    this.widgets.push(element);
+    this.cursorY += height + this.gap;
 
-  return element;
-}
+    return element;
+  }
 
   addQRCode(content, options = {}) {
     const qrLayout = getQrCodeLayout();
@@ -89,7 +111,7 @@ export default class PageLayout {
     );
     const y = options.y ?? qrLayout.y;
 
-    const element = createWidget(widget.QRCODE, {
+    const element = this._createWidget(widget.QRCODE, {
       ...qrLayout,
       x,
       y,
@@ -102,6 +124,21 @@ export default class PageLayout {
     this.cursorY = y + (size ?? qrLayout.h) + this.gap;
 
     return element;
+  }
+
+  addScrollSpacer(height) {
+    if (this.scrollable) {
+      this._createWidget(widget.FILL_RECT, {
+        x: this.margin,
+        y: this.cursorY,
+        w: this.contentWidth,
+        h: height,
+        color: 0x000000,
+        alpha: 0,
+      });
+    }
+
+    this.cursorY += height;
   }
 
   addSpacer(height) {
@@ -124,6 +161,12 @@ export default class PageLayout {
     });
 
     this.widgets = [];
+
+    if (this.container) {
+      deleteWidget(this.container);
+      this.container = null;
+    }
+
     this.cursorY = this.top;
   }
 }
