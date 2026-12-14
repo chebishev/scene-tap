@@ -55,28 +55,28 @@ export default class PageLayout {
   }
 
   addButton(text, clickFunc, options = {}) {
-    const height = options.height ?? px(80);
-    const width = options.width ?? this.contentWidth;
+  const height = options.height ?? px(88);
+  const width = options.width ?? this.contentWidth;
 
-    const element = createWidget(widget.BUTTON, {
-      x: (SCREEN_WIDTH - width) / 2,
-      y: this.cursorY,
-      w: width,
-      h: height,
-      text,
-      normal_color: options.normalColor ?? 0x00bc9c,
-      press_color: options.pressColor ?? 0x008B73,
-      color: 0xffffff,
-      text_size: options.fontSize ?? px(30),
-      radius: options.radius ?? px(12),
-      click_func: clickFunc,
-    });
+  const element = createWidget(widget.BUTTON, {
+    x: (SCREEN_WIDTH - width) / 2,
+    y: this.cursorY,
+    w: width,
+    h: height,
+    text,
+    normal_color: options.normalColor ?? 0x00bc9c,
+    press_color: options.pressColor ?? 0x008B73,
+    color: options.color ?? 0xffffff,
+    text_size: options.fontSize ?? px(36),
+    radius: options.radius ?? px(44),
+    click_func: clickFunc,
+  });
 
-    this.widgets.push(element);
-    this.cursorY += height + this.gap;
+  this.widgets.push(element);
+  this.cursorY += height + this.gap;
 
-    return element;
-  }
+  return element;
+}
 
   addQRCode(content, options = {}) {
     const qrLayout = getQrCodeLayout();

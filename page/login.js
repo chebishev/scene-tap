@@ -10,11 +10,6 @@ import {
   SCREEN_WIDTH,
   getQrCodeLayout,
 } from "../modules/ui-helpers";
-import {
-  createPageContainer,
-  createPageText,
-  finishPageLayout,
-} from "../modules/page-layout";
 import { BasePage } from "@zeppos/zml/base-page";
 import { vibrateError } from "../modules/feedback";
 
