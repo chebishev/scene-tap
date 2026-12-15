@@ -103,25 +103,21 @@ export default class PageLayout {
   addQRCode(content, options = {}) {
     const qrLayout = getQrCodeLayout();
 
-    const size = options.size;
-    const x = options.x ?? (
-      size !== undefined
-        ? (SCREEN_WIDTH - size) / 2
-        : qrLayout.x
-    );
+    const size = options.size ?? qrLayout.w;
+    const x = options.x ?? (SCREEN_WIDTH - size) / 2;
     const y = options.y ?? qrLayout.y;
 
     const element = this._createWidget(widget.QRCODE, {
       ...qrLayout,
       x,
       y,
-      w: size ?? qrLayout.w,
-      h: size ?? qrLayout.h,
+      w: size,
+      h: size,
+      bg_x: (SCREEN_WIDTH - qrLayout.bg_w) / 2,
       content,
     });
 
-    this.widgets.push(element);
-    this.cursorY = y + (size ?? qrLayout.h) + this.gap;
+    this.cursorY = y + size + this.gap;
 
     return element;
   }
