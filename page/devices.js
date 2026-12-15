@@ -1,26 +1,28 @@
 import {
-  createWidget,
   widget,
   align,
   text_style,
+  prop,
 } from "@zos/ui";
 import { px, log as Logger } from "@zos/utils";
-import { configurePage, removeElement } from "../modules/ui-helpers";
-import {
-  createPageContainer,
-  createPageText,
-  finishPageLayout,
-} from "../modules/page-layout";
+import { configurePage, isSquareScreen } from "../modules/ui-helpers";
+import PageLayout from "../modules/page-layout";
 import { BasePage } from "@zeppos/zml/base-page";
 import { vibrateError } from "../modules/feedback";
 
 const logger = Logger.getLogger("devices");
 
+const ROW_HEIGHT = px(88);
+const SWITCH_WIDTH = px(96);
+const SWITCH_HEIGHT = px(64);
+const ROW_GAP = px(12);
+const SWITCH_VISUAL_OFFSET = isSquareScreen ? 0 : px(12);
+
 Page(
   BasePage({
     state: {
       devices: [],
-      vc: null,
+      layout: null,
       message: null,
     },
 
@@ -38,15 +40,16 @@ Page(
     },
 
     clearPage() {
-      if (this.state.vc) {
-        removeElement(this.state.vc);
-        this.state.vc = null;
+      if (this.state.layout) {
+        this.state.layout.clear();
+        this.state.layout = null;
       }
     },
 
     loadDevices() {
       const requestId = (this._devicesRequestId || 0) + 1;
       this._devicesRequestId = requestId;
+
       this.state.message = "Loading devices...";
       this.state.devices = [];
       this.renderDevices();
@@ -56,6 +59,7 @@ Page(
       })
         .then((response) => {
           if (requestId !== this._devicesRequestId) return;
+
           const { result = {} } = response;
 
           if (result.error) {
@@ -74,8 +78,8 @@ Page(
         })
         .catch((error) => {
           if (requestId !== this._devicesRequestId) return;
-          logger.log(`GET_DEVICES error: ${String(error)}`);
 
+          logger.log(`GET_DEVICES error: ${String(error)}`);
           vibrateError();
 
           this.state.devices = [];
@@ -87,124 +91,132 @@ Page(
     renderDevices() {
       this.clearPage();
 
-      const vc = createPageContainer();
-      this.state.vc = vc;
+      const layout = new PageLayout({
+        scrollable: true,
+        margin: px(72),
+        top: px(40),
+        gap: px(25),
+      });
 
-      createPageText(vc, "Devices", "auto", px(40));
+      this.state.layout = layout;
+
+      layout.addText("Devices", {
+        height: px(50),
+        fontSize: px(40),
+      });
 
       if (this.state.message) {
-        createPageText(vc, this.state.message, "auto", px(24));
-        finishPageLayout(vc);
+        layout.addText(this.state.message, {
+          height: px(50),
+          fontSize: px(24),
+        });
         return;
       }
 
       if (this.state.devices.length === 0) {
-        createPageText(vc, "No devices found", "auto", px(24));
-        finishPageLayout(vc);
+        layout.addText("No devices found", {
+          height: px(50),
+          fontSize: px(24),
+        });
         return;
       }
 
       for (const device of this.state.devices) {
-        this.createDeviceRow(vc, device);
+        this.createDeviceRow(layout, device);
       }
 
-      createWidget(widget.FILL_RECT, {
-        parent: vc,
-        layout: {
-          width: "100%",
-          height: px(100),
-        },
-      });
-
-      finishPageLayout(vc);
+      layout.addScrollSpacer(px(100));
     },
 
-    createDeviceRow(parent, device) {
-      const row = createWidget(widget.VIRTUAL_CONTAINER, {
-        parent,
-        layout: {
-          width: "100%",
-          height: px(88),
-          display: "flex",
-          flex_flow: "row",
-          justify_content: "space-between",
-          align_items: "center",
-        },
-      });
+    createDeviceRow(layout, device) {
+      const rowX = layout.margin;
+      const rowY = layout.getPosition();
 
-      createWidget(widget.TEXT, {
-        parent: row,
+      const switchX =
+        rowX + layout.contentWidth - SWITCH_WIDTH;
+
+      const textWidth =
+        switchX - rowX - ROW_GAP;
+
+      layout.addWidget(widget.TEXT, {
+        x: rowX,
+        y: rowY,
+        w: textWidth,
+        h: ROW_HEIGHT,
         text: device.name,
         color: 0xffffff,
         align_v: align.CENTER_V,
         align_h: align.LEFT,
         text_style: text_style.CHAR_WRAP,
-        layout: {
-          width: "72%",
-          height: "100%",
-          font_size: px(26),
-        },
+        text_size: px(30),
       });
 
-      createWidget(widget.SLIDE_SWITCH, {
-        parent: row,
-        checked: Boolean(device.state),
-        checked_change_func: (slideSwitch, checked) => {
-          this.setDeviceState(device, checked, slideSwitch);
-        },
-        layout: {
-          width: "25%",
-          height: px(54),
-        },
-      });
+      const slideSwitch = layout.addWidget(
+        widget.SLIDE_SWITCH,
+        {
+          x: switchX,
+          y: rowY + (ROW_HEIGHT - SWITCH_HEIGHT) / 2 + SWITCH_VISUAL_OFFSET,
+          w: SWITCH_WIDTH,
+          h: SWITCH_HEIGHT,
+
+          checked: Boolean(device.state),
+
+          checked_change_func: (slideSwitch, checked) => {
+            this.setDeviceState(device, checked, slideSwitch);
+          },
+        }
+      );
+
+      layout.addSpacer(ROW_HEIGHT + layout.gap);
+
+      return slideSwitch;
     },
 
     setDeviceState(device, state, slideSwitch) {
-  const requestId = this._devicesRequestId;
+      const requestId = this._devicesRequestId;
 
-  logger.log(`Setting ${device.name} to ${state}`);
+      logger.log(`Setting ${device.name} to ${state}`);
 
-  this.request({
-    method: "SET_DEVICE_STATE",
-    params: {
-      did: device.did,
-      state,
+      this.request({
+        method: "SET_DEVICE_STATE",
+        params: {
+          did: device.did,
+          state,
+        },
+      })
+        .then((response) => {
+          if (requestId !== this._devicesRequestId) return;
+
+          const { result = {} } = response;
+
+          if (result.error || result.status >= 400) {
+            throw new Error(
+              result.error || `HTTP ${result.status}`
+            );
+          }
+
+          device.state = state;
+
+          logger.log(
+            `Device command response: ${JSON.stringify(result)}`
+          );
+
+          return this.loadDevices();
+        })
+        .catch((error) => {
+          if (requestId !== this._devicesRequestId) return;
+
+          logger.log(`SET_DEVICE_STATE error: ${String(error)}`);
+          vibrateError();
+
+          slideSwitch.setProperty(
+            prop.CHECKED,
+            Boolean(device.state)
+          );
+
+          this.showMessage(`Failed: ${device.name}`);
+        });
     },
-  })
-    .then((response) => {
-      if (requestId !== this._devicesRequestId) return;
-
-      const { result = {} } = response;
-
-      if (result.error || result.status >= 400) {
-        throw new Error(
-          result.error || `HTTP ${result.status}`
-        );
-      }
-
-      device.state = state;
-
-      logger.log(
-        `Device command response: ${JSON.stringify(result)}`
-      );
-
-      return this.loadDevices();
-    })
-    .catch((error) => {
-      if (requestId !== this._devicesRequestId) return;
-
-      logger.log(`SET_DEVICE_STATE error: ${String(error)}`);
-
-      vibrateError();
-
-      slideSwitch.setProperty(
-        0,
-        Boolean(device.state)
-      );
-
-      this.showMessage(`Failed: ${device.name}`);
-    });
-},
 
     showMessage(message) {
       logger.log(message);

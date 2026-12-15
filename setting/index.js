@@ -66,11 +66,22 @@ AppSettingsPage({
     },
 
     loadState(props) {
-        this.state.apiKey =
-            props.settingsStorage.getItem("apiKey") || DEFAULTS.apiKey;
+        const storage = props.settingsStorage;
 
-        this.state.apiUrl =
-            props.settingsStorage.getItem("apiUrl") || DEFAULTS.apiUrl;
+        const storedApiKey = storage.getItem("apiKey");
+        const storedApiUrl = storage.getItem("apiUrl");
+
+        this.state.apiKey = storedApiKey || DEFAULTS.apiKey;
+        this.state.apiUrl = storedApiUrl || DEFAULTS.apiUrl;
+
+        // Save default values if they are missing.
+        if (!storedApiKey) {
+            storage.setItem("apiKey", DEFAULTS.apiKey);
+        }
+
+        if (!storedApiUrl) {
+            storage.setItem("apiUrl", DEFAULTS.apiUrl);
+        }
     },
 
     saveSettings(props) {
