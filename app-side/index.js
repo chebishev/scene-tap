@@ -91,6 +91,11 @@ AppSideService(
         return;
       }
 
+      if (req.method === "GET_SENSORS"){
+        fetchData(res, "/sensors");
+        return;
+      }
+
       if (req.method === "RUN_SCENE") {
         const sceneId = req.params?.scene_id;
 
