@@ -2,10 +2,9 @@ import {
     widget,
     align,
     text_style,
-    prop,
 } from "@zos/ui";
 import { px, log as Logger } from "@zos/utils";
-import { configurePage, isSquareScreen } from "../modules/ui-helpers";
+import { configurePage } from "../modules/ui-helpers";
 import PageLayout from "../modules/page-layout";
 import { BasePage } from "@zeppos/zml/base-page";
 import { vibrateError } from "../modules/feedback";
@@ -134,6 +133,9 @@ Page(
             const temperature = sensor.data?.temperature?.value;
             const humidity = sensor.data?.["relative-humidity"]?.value;
             const battery = sensor.data?.["battery-level"]?.value;
+            const batteryIcon = battery != null
+                ? (battery <= 20 ? "🪫" : "🔋")
+                : "";
 
             const itemX = layout.margin;
             const itemY = layout.getPosition();
@@ -156,7 +158,7 @@ Page(
             const metrics = [
                 temperature != null ? `🌡️${temperature}°` : "--",
                 humidity != null ? `💧${humidity}%` : "--",
-                battery != null ? `🔋${battery}%` : "--",
+                battery != null ? `${batteryIcon}${battery}%` : "--",
             ];
 
             const columnWidth = itemWidth / 3;
