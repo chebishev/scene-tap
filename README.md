@@ -8,6 +8,7 @@ The app communicates with a separate [SceneTap API backend](https://github.com/c
 
 - **Devices** — view available smart devices and control their states using on-screen switches.
 - **Scenes** — retrieve available Xiaomi Home scenes and execute them directly from the watch.
+- **Sensors** - view available temperture/humidity sensors and show their data (Temperatura (°C), relative humidity (%) and battery level (%))
 - **Xiaomi Home Login** — initiate QR-code login and check the authentication status.
 - **Network error handling** — retry failed GET requests and display an error message if the request ultimately fails.
 - **Haptic feedback** — vibrate the watch when certain requests fail.
@@ -68,6 +69,7 @@ The Zepp OS app sends the following operations through its side service:
 | `START_QR_LOGIN` | `/login/qr` | POST |
 | `GET_LOGIN_STATUS` | `/login/status` | GET |
 | `GET_DATA` / `GET_DEVICES` | `/devices` | GET |
+| `GET_SENSORS` | `/sensors` | GET |
 | `GET_SCENES` | `/scenes` | GET |
 | `RUN_SCENE` | `/scenes/{scene_id}/run` | POST |
 | `SET_DEVICE_STATE` | `/devices/{did}/state` | POST |
@@ -102,3 +104,4 @@ When a request fails, the app can display an error message and provide haptic fe
 ![Image](./screenshots/4.png)
 ![Image](./screenshots/5.png)
 ![Image](./screenshots/6.png)
+![Image](./screenshots/7.png)

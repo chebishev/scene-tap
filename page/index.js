@@ -48,6 +48,10 @@ Page(
         push({ url: "page/devices" });
       });
 
+      layout.addButton("Sensors", () => {
+        push({ url: "page/sensors" });
+      });
+
       layout.addButton("About", () => {
         push({ url: "page/about" });
       });

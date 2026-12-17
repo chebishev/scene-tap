@@ -5,8 +5,8 @@
     "appName": "SceneTap",
     "appType": "app",
     "version": {
-      "code": 3,
-      "name": "1.1.0"
+      "code": 4,
+      "name": "1.2.0"
     },
     "icon": "icon.png",
     "vender": "chebishev",
@@ -27,7 +27,12 @@
       "module": {
         "page": {
           "pages": [
-            "page/index", "page/scenes", "page/devices", "page/login", "page/about"
+            "page/index",
+            "page/login",
+            "page/scenes",
+            "page/devices",
+            "page/sensors",
+            "page/about"
           ]
         },
         "app-side": {
