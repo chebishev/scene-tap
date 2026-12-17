@@ -135,12 +135,6 @@ Page(
             const humidity = sensor.data?.["relative-humidity"]?.value;
             const battery = sensor.data?.["battery-level"]?.value;
 
-            // const sensorData = [
-            //     temperature != null ? `t${temperature}°` : null,
-            //     humidity != null ? `h${humidity}%` : null,
-            //     battery != null ? `b${battery}%` : null,
-            // ].filter(value => value !== null).join(" ");
-
             const itemX = layout.margin;
             const itemY = layout.getPosition();
             const itemWidth = layout.contentWidth;
@@ -160,9 +154,9 @@ Page(
             });
 
             const metrics = [
-                temperature != null ? `${temperature}°` : "--",
-                humidity != null ? `${humidity}%` : "--",
-                battery != null ? `${battery}%` : "--",
+                temperature != null ? `🌡️${temperature}°` : "--",
+                humidity != null ? `💧${humidity}%` : "--",
+                battery != null ? `🔋${battery}%` : "--",
             ];
 
             const columnWidth = itemWidth / 3;
