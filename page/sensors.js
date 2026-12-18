@@ -64,6 +64,14 @@ Page(
                         throw new Error(result.error);
                     }
 
+                    if (result.status === 404) {
+                        this.state.sensors = [];
+                        this.state.message =
+                            "Update API for Sensors";
+                        this.renderSensors();
+                        return;
+                    }
+
                     const sensors = result.data?.items;
 
                     if (!Array.isArray(sensors)) {
