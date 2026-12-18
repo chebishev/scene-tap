@@ -14,8 +14,14 @@ const logger = Logger.getLogger("sensors");
 const NAME_HEIGHT = px(44);
 const DATA_HEIGHT = px(44);
 const ITEM_GAP = px(4);
-
 const ITEM_HEIGHT = NAME_HEIGHT + DATA_HEIGHT + ITEM_GAP;
+
+const SENSOR_ICONS = {
+    temperature: "🌡️",
+    humidity: "💧",
+    battery: "🔋",
+    batteryLow: "🪫",
+};
 
 Page(
     BasePage({
@@ -141,9 +147,9 @@ Page(
             const temperature = sensor.data?.temperature?.value;
             const humidity = sensor.data?.["relative-humidity"]?.value;
             const battery = sensor.data?.["battery-level"]?.value;
-            const batteryIcon = battery != null
-                ? (battery <= 20 ? "🪫" : "🔋")
-                : "";
+            const batteryIcon = battery != null && battery <= 20
+                ? SENSOR_ICONS.batteryLow
+                : SENSOR_ICONS.battery;
 
             const itemX = layout.margin;
             const itemY = layout.getPosition();
@@ -164,26 +170,33 @@ Page(
             });
 
             const metrics = [
-                temperature != null ? `🌡️${temperature}°` : "--",
-                humidity != null ? `💧${humidity}%` : "--",
-                battery != null ? `${batteryIcon}${battery}%` : "--",
+                temperature != null
+                    ? `${SENSOR_ICONS.temperature}${temperature}°`
+                    : `${SENSOR_ICONS.temperature}--°`,
+
+                humidity != null
+                    ? `${SENSOR_ICONS.humidity}${humidity}%`
+                    : `${SENSOR_ICONS.humidity}--%`,
+
+                battery != null
+                    ? `${batteryIcon}${battery}%`
+                    : `${SENSOR_ICONS.battery}--%`,
             ];
 
-            const columnWidth = itemWidth / 3;
+            const sensorData = metrics.join("");
 
-            metrics.forEach((value, index) => {
-                layout.addWidget(widget.TEXT, {
-                    x: itemX + index * columnWidth,
-                    y: itemY + NAME_HEIGHT + ITEM_GAP,
-                    w: columnWidth,
-                    h: DATA_HEIGHT,
-                    text: value,
-                    color: 0xCBCBCB,
-                    align_v: align.CENTER_V,
-                    align_h: align.CENTER_H,
-                    text_style: text_style.NONE,
-                    text_size: px(28),
-                });
+            // Second row: Sensor Data as string
+            layout.addWidget(widget.TEXT, {
+                x: itemX,
+                y: itemY + NAME_HEIGHT + ITEM_GAP,
+                w: itemWidth,
+                h: DATA_HEIGHT,
+                text: sensorData,
+                color: 0xCBCBCB,
+                align_v: align.CENTER_V,
+                align_h: align.CENTER_H,
+                text_style: text_style.NONE,
+                text_size: px(28),
             });
 
             layout.addSpacer(ITEM_HEIGHT + layout.gap);
