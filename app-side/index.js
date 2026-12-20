@@ -71,6 +71,20 @@ AppSideService(
     onRequest(req, res) {
       console.log("=====>", req.method);
 
+      if (req.method === "GET_SETTINGS") {
+        const storage = settings.settingsStorage;
+
+        res(null, {
+          result: {
+            showDevices: storage.getItem("showDevices") !== "false",
+            showScenes: storage.getItem("showScenes") !== "false",
+            showSensors: storage.getItem("showSensors") !== "false",
+          },
+        });
+
+        return;
+      }
+
       if (req.method === "START_QR_LOGIN") {
         fetchData(res, "/login/qr", "POST");
         return;
@@ -91,7 +105,7 @@ AppSideService(
         return;
       }
 
-      if (req.method === "GET_SENSORS"){
+      if (req.method === "GET_SENSORS") {
         fetchData(res, "/sensors");
         return;
       }

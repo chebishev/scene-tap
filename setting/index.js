@@ -1,6 +1,9 @@
 const DEFAULTS = {
     apiKey: "put-api-key-here",
     apiUrl: "http://127.0.0.1:8000",
+    showScenes: true,
+    showDevices: true,
+    showSensors: true
 };
 
 AppSettingsPage({

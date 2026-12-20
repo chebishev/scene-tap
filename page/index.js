@@ -36,21 +36,46 @@ Page(
       // Preserve the original spacing before the first button.
       layout.addSpacer(px(6));
 
+      this.request({
+        method: "GET_SETTINGS",
+      })
+        .then((response) => {
+          this.buildMenu(layout, response.result || {});
+        })
+        .catch((error) => {
+          console.log("Failed to load settings:", String(error));
+          this.buildMenu(layout);
+        });
+    },
+
+    buildMenu(layout, settings = {}) {
+      const {
+        showScenes = true,
+        showDevices = true,
+        showSensors = true,
+      } = settings;
+
       layout.addButton("Check login", () => {
         push({ url: "page/login" });
       });
 
-      layout.addButton("Scenes", () => {
-        push({ url: "page/scenes" });
-      });
+      if (showScenes) {
+        layout.addButton("Scenes", () => {
+          push({ url: "page/scenes" });
+        });
+      }
 
-      layout.addButton("Devices", () => {
-        push({ url: "page/devices" });
-      });
+      if (showDevices) {
+        layout.addButton("Devices", () => {
+          push({ url: "page/devices" });
+        });
+      }
 
-      layout.addButton("Sensors", () => {
-        push({ url: "page/sensors" });
-      });
+      if (showSensors) {
+        layout.addButton("Sensors", () => {
+          push({ url: "page/sensors" });
+        });
+      }
 
       layout.addButton("About", () => {
         push({ url: "page/about" });
