@@ -6,10 +6,25 @@ const DEFAULTS = {
     showSensors: true
 };
 
+const styles = {
+    sectionTitle: {
+        fontSize: "1.15rem",
+        fontWeight: "bold",
+        margin: "1em 1em 0.2em 1em",
+    },
+
+    sectionDescription: {
+        fontSize: "0.85rem",
+        color: "#999999",
+        margin: "0 1.4em 0.8em 1.4em",
+    },
+};
+
 AppSettingsPage({
     state: {
         ...DEFAULTS,
     },
+
 
     build(props) {
         this.loadState(props);
@@ -29,7 +44,10 @@ AppSettingsPage({
                 ),
 
                 Section(
-                    {},
+                    {
+                        title: "Connection",
+                        description: "Configure your SceneTap API server connection.",
+                    },
                     [
                         TextInput({
                             label: "API Key",
@@ -46,6 +64,38 @@ AppSettingsPage({
                             placeholder: DEFAULTS.apiUrl,
                             onChange: (value) => {
                                 this.state.apiUrl = value;
+                            },
+                        }),
+                    ]
+                ),
+
+                Section(
+                    {
+                        title: "Watch Menu",
+                        description: "Choose which features appear in your watch menu.",
+                    },
+                    [
+                        Toggle({
+                            label: "Show Scenes",
+                            value: this.state.showScenes,
+                            onChange: (value) => {
+                                this.state.showScenes = value;
+                            },
+                        }),
+
+                        Toggle({
+                            label: "Show Devices",
+                            value: this.state.showDevices,
+                            onChange: (value) => {
+                                this.state.showDevices = value;
+                            },
+                        }),
+
+                        Toggle({
+                            label: "Show Sensors",
+                            value: this.state.showSensors,
+                            onChange: (value) => {
+                                this.state.showSensors = value;
                             },
                         }),
                     ]
@@ -68,6 +118,7 @@ AppSettingsPage({
         );
     },
 
+
     loadState(props) {
         const storage = props.settingsStorage;
 
@@ -85,12 +136,36 @@ AppSettingsPage({
         if (!storedApiUrl) {
             storage.setItem("apiUrl", DEFAULTS.apiUrl);
         }
+
+        const storedShowScenes = storage.getItem("showScenes");
+
+        this.state.showScenes =
+            storedShowScenes === null
+                ? DEFAULTS.showScenes
+                : storedShowScenes === "true";
+
+        const storedShowDevices = storage.getItem("showDevices");
+
+        this.state.showDevices =
+            storedShowDevices === null
+                ? DEFAULTS.showDevices
+                : storedShowDevices === "true";
+
+        const storedShowSensors = storage.getItem("showSensors");
+
+        this.state.showSensors =
+            storedShowSensors === null
+                ? DEFAULTS.showSensors
+                : storedShowSensors === "true";
     },
 
     saveSettings(props) {
         const {
             apiKey,
             apiUrl,
+            showScenes,
+            showDevices,
+            showSensors,
         } = this.state;
 
         if (
@@ -102,5 +177,8 @@ AppSettingsPage({
 
         props.settingsStorage.setItem("apiKey", apiKey.trim());
         props.settingsStorage.setItem("apiUrl", apiUrl.trim());
+        props.settingsStorage.setItem("showScenes", String(showScenes));
+        props.settingsStorage.setItem("showDevices", String(showDevices));
+        props.settingsStorage.setItem("showSensors", String(showSensors));
     },
 })
