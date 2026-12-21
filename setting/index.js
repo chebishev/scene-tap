@@ -6,19 +6,44 @@ const DEFAULTS = {
     showSensors: true
 };
 
-const styles = {
-    sectionTitle: {
-        fontSize: "1.15rem",
-        fontWeight: "bold",
-        margin: "1em 1em 0.2em 1em",
-    },
+const SectionTitle = (text) =>
+    Text(
+        {
+            paragraph: true,
+            bold: true,
+            style: {
+                margin: "24px 16px 4px 16px",
+                fontSize: "20px",
+                fontWeight: "bold",
+                color: "#000000",
+            },
+        },
+        [text]
+    );
 
-    sectionDescription: {
-        fontSize: "0.85rem",
-        color: "#999999",
-        margin: "0 1.4em 0.8em 1.4em",
-    },
-};
+const SectionDescription = (text) =>
+    Text(
+        {
+            paragraph: true,
+            style: {
+                margin: "0 16px 12px 16px",
+                fontSize: "13px",
+                fontWeight: "normal",
+                color: "#9e9e9e",
+            },
+        },
+        [text]
+    );
+
+const Group = (children) =>
+    View(
+        {
+            style: {
+                padding: "0 16px",
+            },
+        },
+        children
+    );
 
 AppSettingsPage({
     state: {
@@ -29,93 +54,70 @@ AppSettingsPage({
     build(props) {
         this.loadState(props);
 
-        return View(
-            {},
-            [
-                Text(
-                    {
-                        style: {
-                            margin: "1em 1em 0.5em 1em",
-                            fontSize: "1.4rem",
-                            fontWeight: "bold",
-                        },
-                    },
-                    ["SceneTap Settings"]
-                ),
+        return View({}, [
+            Text(
+                {
+                    paragraph: true,
+                    bold: true,
+                    style: { margin: "16px 16px 4px 16px", fontSize: "28px", fontWeight: "bold" },
+                },
+                ["SceneTap"]
+            ),
+            SectionDescription("Customize your watch experience"),
 
-                Section(
-                    {
-                        title: "Connection",
-                        description: "Configure your SceneTap API server connection.",
-                    },
-                    [
-                        TextInput({
-                            label: "API Key",
-                            value: this.state.apiKey,
-                            placeholder: DEFAULTS.apiKey,
-                            onChange: (value) => {
-                                this.state.apiKey = value;
-                            },
-                        }),
+            SectionTitle("Connection"),
+            SectionDescription("Configure your SceneTap API server connection."),
+            Section({}, [
+                Group([
+                    TextInput({
+                        label: "API Key",
+                        labelStyle: { paddingLeft: "4px" },
+                        value: this.state.apiKey,
+                        placeholder: DEFAULTS.apiKey,
+                        onChange: (v) => { this.state.apiKey = v; },
+                    }),
+                    TextInput({
+                        label: "API URL",
+                        labelStyle: { paddingLeft: "4px" },
+                        value: this.state.apiUrl,
+                        placeholder: DEFAULTS.apiUrl,
+                        onChange: (v) => { this.state.apiUrl = v; },
+                    }),
+                ]),
+            ]),
 
-                        TextInput({
-                            label: "API URL",
-                            value: this.state.apiUrl,
-                            placeholder: DEFAULTS.apiUrl,
-                            onChange: (value) => {
-                                this.state.apiUrl = value;
-                            },
-                        }),
-                    ]
-                ),
+            SectionTitle("Watch Menu"),
+            SectionDescription("Choose which features appear in your watch menu."),
+            Section({}, [
+                Group([
+                    Toggle({
+                        label: "Show Scenes",
+                        labelStyle: { paddingLeft: "4px" },
+                        value: this.state.showScenes,
+                        onChange: (v) => { this.state.showScenes = v; },
+                    }),
+                    Toggle({
+                        label: "Show Devices",
+                        labelStyle: { paddingLeft: "4px" },
+                        value: this.state.showDevices,
+                        onChange: (v) => { this.state.showDevices = v; },
+                    }),
+                    Toggle({
+                        label: "Show Sensors",
+                        labelStyle: { paddingLeft: "4px" },
+                        value: this.state.showSensors,
+                        onChange: (v) => { this.state.showSensors = v; },
+                    }),
+                ]),
+            ]),
 
-                Section(
-                    {
-                        title: "Watch Menu",
-                        description: "Choose which features appear in your watch menu.",
-                    },
-                    [
-                        Toggle({
-                            label: "Show Scenes",
-                            value: this.state.showScenes,
-                            onChange: (value) => {
-                                this.state.showScenes = value;
-                            },
-                        }),
-
-                        Toggle({
-                            label: "Show Devices",
-                            value: this.state.showDevices,
-                            onChange: (value) => {
-                                this.state.showDevices = value;
-                            },
-                        }),
-
-                        Toggle({
-                            label: "Show Sensors",
-                            value: this.state.showSensors,
-                            onChange: (value) => {
-                                this.state.showSensors = value;
-                            },
-                        }),
-                    ]
-                ),
-
-                Button({
-                    label: "Save Settings",
-                    color: "primary",
-                    style: {
-                        display: "block",
-                        margin: "1em",
-                        width: "auto",
-                        fontSize: "1.2rem",
-                    },
-                    onClick: () => {
-                        this.saveSettings(props);
-                    },
-                }),
-            ]
-        );
+            Button({
+                label: "Save Settings",
+                color: "primary",
+                style: { display: "block", margin: "20px 16px 32px 16px", width: "auto", fontSize: "17px" },
+                onClick: () => this.saveSettings(props),
+            }),
+        ]);
     },
 
 
