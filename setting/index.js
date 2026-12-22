@@ -50,23 +50,40 @@ AppSettingsPage({
         ...DEFAULTS,
     },
 
-
     build(props) {
         this.loadState(props);
+
+        const storedResult = props.settingsStorage.getItem("apiVersionResult");
+
+        let versionResult = null;
+
+        if (storedResult) {
+            try {
+                versionResult = JSON.parse(storedResult);
+            } catch (error) {
+                console.log("Invalid API version result:", error);
+            }
+        }
 
         return View({}, [
             Text(
                 {
                     paragraph: true,
                     bold: true,
-                    style: { margin: "16px 16px 4px 16px", fontSize: "28px", fontWeight: "bold" },
+                    style: {
+                        margin: "16px 16px 4px 16px",
+                        fontSize: "28px",
+                        fontWeight: "bold"
+                    },
                 },
                 ["SceneTap"]
             ),
+
             SectionDescription("Customize your watch experience"),
 
             SectionTitle("Connection"),
             SectionDescription("Configure your SceneTap API server connection."),
+
             Section({}, [
                 Group([
                     TextInput({
@@ -74,39 +91,82 @@ AppSettingsPage({
                         labelStyle: { paddingLeft: "4px" },
                         value: this.state.apiKey,
                         placeholder: DEFAULTS.apiKey,
-                        onChange: (v) => { this.state.apiKey = v; },
+                        onChange: (v) => {
+                            this.state.apiKey = v;
+                        },
                     }),
+
                     TextInput({
                         label: "API URL",
                         labelStyle: { paddingLeft: "4px" },
                         value: this.state.apiUrl,
                         placeholder: DEFAULTS.apiUrl,
-                        onChange: (v) => { this.state.apiUrl = v; },
+                        onChange: (v) => {
+                            this.state.apiUrl = v;
+                        },
                     }),
+
+                    Button({
+                        label: "Check API Version",
+                        style: {
+                            display: "block",
+                            margin: "12px 0",
+                        },
+                        onClick: () => {
+                            props.settingsStorage.setItem(
+                                "checkApiVersion",
+                                String(Date.now())
+                            );
+                        },
+                    }),
+
+                    Text({
+                        paragraph: true,
+                        style: {
+                            fontSize: "12px",
+                            color: "#9e9e9e",
+                            margin: "0 0 8px 0",
+                        },
+                    }, [
+                        "Uses the saved connection settings."
+                    ]),
+
+                    ...(versionResult ? [
+                        this.versionInfo(versionResult)
+                    ] : []),
                 ]),
             ]),
 
             SectionTitle("Watch Menu"),
             SectionDescription("Choose which features appear in your watch menu."),
+
             Section({}, [
                 Group([
                     Toggle({
                         label: "Show Scenes",
                         labelStyle: { paddingLeft: "4px" },
                         value: this.state.showScenes,
-                        onChange: (v) => { this.state.showScenes = v; },
+                        onChange: (v) => {
+                            this.state.showScenes = v;
+                        },
                     }),
+
                     Toggle({
                         label: "Show Devices",
                         labelStyle: { paddingLeft: "4px" },
                         value: this.state.showDevices,
-                        onChange: (v) => { this.state.showDevices = v; },
+                        onChange: (v) => {
+                            this.state.showDevices = v;
+                        },
                     }),
+
                     Toggle({
                         label: "Show Sensors",
                         labelStyle: { paddingLeft: "4px" },
                         value: this.state.showSensors,
-                        onChange: (v) => { this.state.showSensors = v; },
+                        onChange: (v) => {
+                            this.state.showSensors = v;
+                        },
                     }),
                 ]),
             ]),
@@ -114,12 +174,78 @@ AppSettingsPage({
             Button({
                 label: "Save Settings",
                 color: "primary",
-                style: { display: "block", margin: "20px 16px 32px 16px", width: "auto", fontSize: "17px" },
+                style: {
+                    display: "block",
+                    margin: "20px 16px 32px 16px",
+                    width: "auto",
+                    fontSize: "17px"
+                },
                 onClick: () => this.saveSettings(props),
             }),
         ]);
     },
 
+    versionInfo(result) {
+        let message;
+        let color;
+
+        switch (result.status) {
+            case "up_to_date":
+                message = "Your API is up to date.";
+                color = "#4CAF50";
+                break;
+
+            case "different":
+                message = "API versions differ.";
+                color = "#FF9800";
+                break;
+
+            case "unknown":
+                message = "Unable to determine API version.";
+                color = "#FF9800";
+                break;
+
+            case "error":
+                message = "API version check failed.";
+                color = "#F44336";
+                break;
+
+            default:
+                return View({}, []);
+        }
+
+        return View({}, [
+            Text({
+                paragraph: true,
+                bold: true,
+                style: {
+                    color: color,
+                    fontSize: "15px",
+                    margin: "8px 0",
+                },
+            }, [message]),
+
+            Text({
+                paragraph: true,
+                style: {
+                    fontSize: "13px",
+                    color: "#9e9e9e",
+                },
+            }, [
+                `Installed: ${result.installed || "Unknown"}`
+            ]),
+
+            Text({
+                paragraph: true,
+                style: {
+                    fontSize: "13px",
+                    color: "#9e9e9e",
+                },
+            }, [
+                `Latest: ${result.latest || "Unknown"}`
+            ]),
+        ]);
+    },
 
     loadState(props) {
         const storage = props.settingsStorage;
@@ -162,6 +288,8 @@ AppSettingsPage({
     },
 
     saveSettings(props) {
+        const storage = props.settingsStorage;
+
         const {
             apiKey,
             apiUrl,
@@ -170,17 +298,28 @@ AppSettingsPage({
             showSensors,
         } = this.state;
 
-        if (
-            !apiKey.trim() ||
-            !apiUrl.trim()
-        ) {
+        if (!apiKey.trim() || !apiUrl.trim()) {
             return;
         }
 
-        props.settingsStorage.setItem("apiKey", apiKey.trim());
-        props.settingsStorage.setItem("apiUrl", apiUrl.trim());
-        props.settingsStorage.setItem("showScenes", String(showScenes));
-        props.settingsStorage.setItem("showDevices", String(showDevices));
-        props.settingsStorage.setItem("showSensors", String(showSensors));
+        const newApiKey = apiKey.trim();
+        const newApiUrl = apiUrl.trim();
+
+        const oldApiKey = storage.getItem("apiKey");
+        const oldApiUrl = storage.getItem("apiUrl");
+
+        // Clear the previous version result if the connection changed.
+        if (
+            oldApiKey !== newApiKey ||
+            oldApiUrl !== newApiUrl
+        ) {
+            storage.setItem("apiVersionResult", "");
+        }
+
+        storage.setItem("apiKey", newApiKey);
+        storage.setItem("apiUrl", newApiUrl);
+        storage.setItem("showScenes", String(showScenes));
+        storage.setItem("showDevices", String(showDevices));
+        storage.setItem("showSensors", String(showSensors));
     },
 })
