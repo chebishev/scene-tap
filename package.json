@@ -1,6 +1,6 @@
 {
   "name": "SceneTap",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Control Xiaomi Home devices and scenes from your Amazfit smartwatch.",
   "main": "app.js",
   "scripts": {
