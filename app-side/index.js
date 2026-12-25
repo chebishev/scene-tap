@@ -116,15 +116,10 @@ async function checkApiVersion() {
 
 AppSideService(
   BaseSideService({
-    onInit() {
-      settings.settingsStorage.addListener(
-        "change",
-        ({ key, newValue }) => {
-          if (key === "checkApiVersion" && newValue) {
-            checkApiVersion();
-          }
-        }
-      );
+    onSettingsChange({ key, newValue }) {
+      if (key === "checkApiVersion" && newValue) {
+        checkApiVersion();
+      }
     },
 
     onRequest(req, res) {
