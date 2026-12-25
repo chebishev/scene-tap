@@ -3,6 +3,7 @@ import { BaseSideService } from "@zeppos/zml/base-side";
 
 const MAX_GET_ATTEMPTS = 3;
 const RETRY_DELAY = 700;
+const VERCEL_API_URL = "https://scenetap-api.vercel.app/";
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -64,12 +65,79 @@ async function fetchData(res, path, method = "GET", body = undefined) {
   }
 }
 
+async function checkApiVersion() {
+  const storage = settings.settingsStorage;
+
+  try {
+    const installed = await requestApi("/");
+
+    const response = await fetch({
+      url: VERCEL_API_URL,
+      method: "GET",
+    });
+
+    const latest =
+      typeof response.body === "string"
+        ? JSON.parse(response.body)
+        : response.body;
+
+    const result = {
+      installed: installed.data?.api_version ?? null,
+      installedDate: installed.data?.release_date ?? null,
+      latest: latest?.api_version ?? null,
+      latestDate: latest?.release_date ?? null,
+      status: "unknown",
+    };
+
+    if (result.installed && result.latest) {
+      result.status =
+        result.installed === result.latest
+          ? "up_to_date"
+          : "different";
+    }
+
+    storage.setItem(
+      "apiVersionResult",
+      JSON.stringify(result)
+    );
+
+  } catch (error) {
+    console.log("API version check error:", error);
+
+    storage.setItem(
+      "apiVersionResult",
+      JSON.stringify({
+        status: "error",
+        error: String(error),
+      })
+    );
+  }
+}
+
 AppSideService(
   BaseSideService({
-    onInit() { },
+    onSettingsChange({ key, newValue }) {
+      if (key === "checkApiVersion" && newValue) {
+        checkApiVersion();
+      }
+    },
 
     onRequest(req, res) {
       console.log("=====>", req.method);
+
+      if (req.method === "GET_SETTINGS") {
+        const storage = settings.settingsStorage;
+
+        res(null, {
+          result: {
+            showDevices: storage.getItem("showDevices") !== "false",
+            showScenes: storage.getItem("showScenes") !== "false",
+            showSensors: storage.getItem("showSensors") !== "false",
+          },
+        });
+
+        return;
+      }
 
       if (req.method === "START_QR_LOGIN") {
         fetchData(res, "/login/qr", "POST");
@@ -91,7 +159,7 @@ AppSideService(
         return;
       }
 
-      if (req.method === "GET_SENSORS"){
+      if (req.method === "GET_SENSORS") {
         fetchData(res, "/sensors");
         return;
       }
@@ -142,9 +210,5 @@ AppSideService(
         },
       });
     },
-
-    onRun() { },
-
-    onDestroy() { },
   })
 );

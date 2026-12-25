@@ -13,6 +13,9 @@ The app communicates with a separate [SceneTap API backend](https://github.com/c
 - **Network error handling** — retry failed GET requests and display an error message if the request ultimately fails.
 - **Haptic feedback** — vibrate the watch when certain requests fail.
 - **Screen timeout adjustment** — keep the screen active longer while using pages that need additional time to load.
+- **Enable/Disable functions in settings** - Control over which buttons to be shown in main menu (scenes, devices, sensors)
+- **Check for the newest API version in settings** - Compare your python server's version to the newest one
+[Easy update your SceneTap API server:](https://youtu.be/YYKvEqQy8DQ)
 
 ## Architecture
 
@@ -46,6 +49,10 @@ Set the API URL and API key according to your backend configuration.
 
 Do not commit real API keys or other secrets to a public repository.
 
+Compare your server version with the newest one with one click
+
+Toggle the buttons that you want to be shown in the main menu
+
 ## Application Structure
 
 The following describes the main modules currently used by the app:
@@ -53,6 +60,7 @@ The following describes the main modules currently used by the app:
 - `page/index.js` — main menu and navigation.
 - `page/devices.js` — device list and device-state controls.
 - `page/scenes.js` — scene list and scene execution.
+- `page/sensors.js` - list available sensors with data for temperature, relative humidity and remaining battery.
 - `page/login.js` — QR-code login and authentication status.
 - `modules/api-config.js` — backend connection configuration.
 - `modules/ui-helpers.js` — shared UI configuration and layout helpers.
