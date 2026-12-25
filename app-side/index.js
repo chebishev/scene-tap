@@ -210,9 +210,5 @@ AppSideService(
         },
       });
     },
-
-    onRun() { },
-
-    onDestroy() { },
   })
 );
